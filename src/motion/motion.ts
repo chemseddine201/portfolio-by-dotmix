@@ -157,9 +157,37 @@ function enhanceSpotlight(root: ParentNode): Dispose[] {
   );
 }
 
-/** Installs every behaviour; returns one disposer. No-op under reduced motion. */
+/** Highlights the dock link of the section currently in view (scrollspy). */
+function installDockScrollspy(doc: Document): Dispose {
+  const links = new Map<string, HTMLAnchorElement>();
+  doc.querySelectorAll<HTMLAnchorElement>(".dock-link[href^='#']").forEach((a) => {
+    links.set(a.hash.slice(1), a);
+  });
+  if (links.size === 0) return () => {};
+  const sections = [...links.keys()]
+    .map((id) => doc.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null);
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        links.forEach((a, id) => {
+          const active = id === entry.target.id;
+          a.classList.toggle("is-active", active);
+          if (active) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        });
+      }
+    },
+    { rootMargin: "-40% 0px -55% 0px" }
+  );
+  sections.forEach((section) => io.observe(section));
+  return () => io.disconnect();
+}
+/** Installs every behaviour; returns one disposer. Scrollspy also runs under reduced motion. */
 export function installMotion(root: Document): Dispose {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  const scrollspyDisposer = installDockScrollspy(root);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return scrollspyDisposer;
   const fine = window.matchMedia("(pointer: fine)").matches;
 
   const revealController = createRevealController(root);
@@ -193,6 +221,7 @@ export function installMotion(root: Document): Dispose {
 
   return () => {
     window.removeEventListener("mix:hmr-applied", onHmrApplied);
+    scrollspyDisposer();
     revealController.dispose();
     effectsDisposer();
     pointerDisposers.forEach((d) => d());

@@ -468,7 +468,7 @@ html.motion-ready [data-reveal]:not(.is-in) { opacity: 0; translate: 0 32px; }
   transform-origin: bottom center;
   transition: transform 0.18s var(--ease-out), color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
 }
-.dock-link:hover { color: var(--text); background: rgba(74, 222, 128, 0.14); border-color: rgba(134, 239, 172, 0.35); }
+.dock-link:hover, .dock-link.is-active { color: var(--text); background: rgba(74, 222, 128, 0.14); border-color: rgba(134, 239, 172, 0.35); }
 .dock-link svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .dock-tip {
   position: absolute;

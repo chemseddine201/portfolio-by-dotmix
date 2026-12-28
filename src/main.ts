@@ -1,5 +1,4 @@
 import "./styles/style.css";
-import "./styles/heroes.css";
 import { mount } from "@dotmix/runtime";
 import { createBrowserRouter } from "@dotmix/router";
 import App from "./App.tix";
