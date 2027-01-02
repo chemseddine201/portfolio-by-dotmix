@@ -6,7 +6,7 @@ Personal developer portfolio built with [dotMix](https://github.com/chemseddine2
 
 ## Stack
 
-- **Framework:** dotMix `0.1.0` (`.tix` components, signals, zero-VDOM direct DOM codegen)
+- **Framework:** dotMix `0.6.1` (`.tix` components, signals, zero-VDOM direct DOM codegen, static prerendering)
 - **Language:** TypeScript
 - **Styling:** Scoped component CSS + custom properties
 

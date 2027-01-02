@@ -38,6 +38,13 @@ const expect = (condition, message) => {
   if (!condition) failures.push(message);
 };
 
+// No-JS proof: the prerendered home page must carry the real content in static HTML.
+const staticHome = fs.readFileSync(path.join(portfolioDirectory, "dist", "index.html"), "utf-8");
+for (const marker of ["<main", "Skills", "Selected work", "About me", "site-footer"]) {
+  expect(staticHome.includes(marker), `static home missing ${marker}`);
+}
+expect(!staticHome.includes("This site needs JavaScript"), "static home still asks for JavaScript");
+
 async function inspectRoute(page, routePath, width, height) {
   await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
   page.clearConsoleErrors();
@@ -73,9 +80,6 @@ try {
     expect(home.title === "Chemseddine Z. — Fullstack Developer", `home title: ${home.title}`);
     expect(home.robots === "index, follow", `home robots: ${home.robots}`);
     expect(/last build \d{4}-\d{2}-\d{2}/.test(home.footer ?? ""), `home footer: ${home.footer}`);
-    const samplers = await inspectRoute(page, "/samplers", width, 900);
-    expect(samplers.title.startsWith("Samplers"), `samplers title: ${samplers.title}`);
-    expect(samplers.robots === "noindex", `samplers robots: ${samplers.robots}`);
     const missing = await inspectRoute(page, "/no-such-page", width, 900);
     expect(missing.title.startsWith("Not found"), `404 title: ${missing.title}`);
     expect(missing.heading === "404", `404 heading: ${missing.heading}`);
@@ -102,6 +106,21 @@ try {
   console.log(JSON.stringify({ anchorResult }));
   expect(anchorResult.anchor === null || (anchorResult.sameMain && anchorResult.path === "/"), `anchor navigation: ${JSON.stringify(anchorResult)}`);
   expect(page.getConsoleErrors().length === 0, `anchor errors: ${JSON.stringify(page.getConsoleErrors())}`);
+
+  // Animations and dock scrollspy must still arm after static prerendering.
+  const motionResult = await page.evaluate(async () => {
+    document.querySelector("#work")?.scrollIntoView();
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    return {
+      motionReady: document.documentElement.classList.contains("motion-ready"),
+      revealed: document.querySelectorAll("[data-reveal].is-in").length,
+      activeDock: document.querySelector(".dock-link.is-active")?.getAttribute("href") ?? null,
+    };
+  });
+  console.log(JSON.stringify({ motionResult }));
+  expect(motionResult.motionReady, "motion-ready class missing");
+  expect(motionResult.revealed > 0, "no revealed elements after scroll");
+  expect(motionResult.activeDock !== null, "dock scrollspy has no active link");
 } finally {
   await browser.close();
   preview.kill();

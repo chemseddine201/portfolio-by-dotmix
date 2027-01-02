@@ -7,7 +7,7 @@
   "scripts": {
     "build-info": "node scripts/write-build-info.mjs",
     "dev": "node scripts/write-build-info.mjs && mix dev",
-    "build": "node scripts/write-build-info.mjs && mix build src dist --clean --prerender /,/samplers",
+    "build": "node scripts/write-build-info.mjs && mix build src dist --clean --static --prerender /",
     "preview": "mix preview dist",
     "check": "node scripts/write-build-info.mjs && mix check src",
     "verify": "node scripts/verify-browser.mjs"
